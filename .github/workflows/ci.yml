@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, Lint, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # @quantumwake/kgraph is a file:../kgraph devDependency until 0.6 is on npm.
+      - name: Build kgraph next to this repo
+        run: |
+          git clone --depth 1 https://github.com/quantumwake/kgraph.git ../kgraph
+          cd ../kgraph && npm ci && npm run build
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      - name: Verify package contents
+        run: npm pack --dry-run
+
+  examples:
+    name: Build Examples
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # The examples alias this package's source and use the installed @quantumwake/kgraph.
+      # @quantumwake/kgraph is a file:../kgraph devDependency until 0.6 is on npm.
+      - name: Build kgraph next to this repo
+        run: |
+          git clone --depth 1 https://github.com/quantumwake/kgraph.git ../kgraph
+          cd ../kgraph && npm ci && npm run build
+
+      - run: npm ci
+
+      - name: Typecheck & build examples
+        working-directory: examples
+        run: |
+          npm install
+          npx tsc --noEmit -p .
+          npx vite build
+
+  # Publishes the line-coverage figure that the README badge reads, as the
+  # only file on the orphan `badges` branch (shields.io endpoint format).
+  coverage:
+    name: Coverage badge
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: check
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # @quantumwake/kgraph is a file:../kgraph devDependency until 0.6 is on npm.
+      - name: Build kgraph next to this repo
+        run: |
+          git clone --depth 1 https://github.com/quantumwake/kgraph.git ../kgraph
+          cd ../kgraph && npm ci && npm run build
+
+      - run: npm ci
+      - run: npm run coverage
+
+      - name: Push coverage.json to the badges branch
+        run: |
+          pct=$(node -p "Math.floor(require('./coverage/coverage-summary.json').total.lines.pct)")
+          color=$(node -p "const p=${pct}; p>=90?'brightgreen':p>=80?'green':p>=70?'yellowgreen':p>=60?'yellow':'orange'")
+          dir=$(mktemp -d)
+          printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$pct" "$color" > "$dir/coverage.json"
+          cd "$dir"
+          git init -q -b badges
+          git add coverage.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "coverage ${pct}%"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" badges

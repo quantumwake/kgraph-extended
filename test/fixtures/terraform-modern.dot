@@ -1,0 +1,107 @@
+digraph G {
+  rankdir = "RL";
+  node [shape = rect, fontname = "sans-serif"];
+  "data.aws_availability_zones.available" [label="data.aws_availability_zones.available"];
+  "data.aws_eks_cluster_auth.this" [label="data.aws_eks_cluster_auth.this"];
+  subgraph "cluster_module.cluster" {
+    label = "module.cluster"
+    fontname = "sans-serif"
+    "module.cluster.aws_eks_cluster.this" [label="aws_eks_cluster.this"];
+    "module.cluster.aws_eks_node_group.default" [label="aws_eks_node_group.default"];
+    "module.cluster.aws_iam_role.cluster" [label="aws_iam_role.cluster"];
+    "module.cluster.aws_iam_role.node" [label="aws_iam_role.node"];
+    "module.cluster.aws_iam_role_policy_attachment.cluster_policy" [label="aws_iam_role_policy_attachment.cluster_policy"];
+    "module.cluster.aws_iam_role_policy_attachment.node_cni" [label="aws_iam_role_policy_attachment.node_cni"];
+    "module.cluster.aws_iam_role_policy_attachment.node_ecr" [label="aws_iam_role_policy_attachment.node_ecr"];
+    "module.cluster.aws_iam_role_policy_attachment.node_worker" [label="aws_iam_role_policy_attachment.node_worker"];
+    "module.cluster.helm_release.cert_manager" [label="helm_release.cert_manager"];
+    "module.cluster.helm_release.ingress_nginx" [label="helm_release.ingress_nginx"];
+    "module.cluster.kubernetes_namespace.apps" [label="kubernetes_namespace.apps"];
+    "module.cluster.kubernetes_secret.db" [label="kubernetes_secret.db"];
+  }
+  subgraph "cluster_module.database" {
+    label = "module.database"
+    fontname = "sans-serif"
+    "module.database.aws_db_instance.this" [label="aws_db_instance.this"];
+    "module.database.aws_db_subnet_group.this" [label="aws_db_subnet_group.this"];
+    "module.database.aws_secretsmanager_secret.db" [label="aws_secretsmanager_secret.db"];
+    "module.database.aws_secretsmanager_secret_version.db" [label="aws_secretsmanager_secret_version.db"];
+    "module.database.aws_security_group.db" [label="aws_security_group.db"];
+    "module.database.random_password.master" [label="random_password.master"];
+  }
+  subgraph "cluster_module.network" {
+    label = "module.network"
+    fontname = "sans-serif"
+    "module.network.aws_eip.nat" [label="aws_eip.nat"];
+    "module.network.aws_internet_gateway.this" [label="aws_internet_gateway.this"];
+    "module.network.aws_nat_gateway.this" [label="aws_nat_gateway.this"];
+    "module.network.aws_route.private_nat" [label="aws_route.private_nat"];
+    "module.network.aws_route.public_internet" [label="aws_route.public_internet"];
+    "module.network.aws_route_table.private" [label="aws_route_table.private"];
+    "module.network.aws_route_table.public" [label="aws_route_table.public"];
+    "module.network.aws_route_table_association.private" [label="aws_route_table_association.private"];
+    "module.network.aws_route_table_association.public" [label="aws_route_table_association.public"];
+    "module.network.aws_subnet.private" [label="aws_subnet.private"];
+    "module.network.aws_subnet.public" [label="aws_subnet.public"];
+    "module.network.aws_vpc.this" [label="aws_vpc.this"];
+  }
+  subgraph "cluster_module.network.module.endpoints" {
+    label = "module.network.module.endpoints"
+    fontname = "sans-serif"
+    "module.network.module.endpoints.aws_security_group.endpoints" [label="aws_security_group.endpoints"];
+    "module.network.module.endpoints.aws_vpc_endpoint.ecr_api" [label="aws_vpc_endpoint.ecr_api"];
+    "module.network.module.endpoints.aws_vpc_endpoint.s3" [label="aws_vpc_endpoint.s3"];
+  }
+  "data.aws_eks_cluster_auth.this" -> "module.cluster.aws_eks_cluster.this";
+  "module.cluster.aws_eks_cluster.this" -> "module.cluster.aws_iam_role_policy_attachment.cluster_policy";
+  "module.cluster.aws_eks_cluster.this" -> "module.network.aws_subnet.private";
+  "module.cluster.aws_eks_node_group.default" -> "module.cluster.aws_eks_cluster.this";
+  "module.cluster.aws_eks_node_group.default" -> "module.cluster.aws_iam_role_policy_attachment.node_cni";
+  "module.cluster.aws_eks_node_group.default" -> "module.cluster.aws_iam_role_policy_attachment.node_ecr";
+  "module.cluster.aws_eks_node_group.default" -> "module.cluster.aws_iam_role_policy_attachment.node_worker";
+  "module.cluster.aws_iam_role_policy_attachment.cluster_policy" -> "module.cluster.aws_iam_role.cluster";
+  "module.cluster.aws_iam_role_policy_attachment.node_cni" -> "module.cluster.aws_iam_role.node";
+  "module.cluster.aws_iam_role_policy_attachment.node_ecr" -> "module.cluster.aws_iam_role.node";
+  "module.cluster.aws_iam_role_policy_attachment.node_worker" -> "module.cluster.aws_iam_role.node";
+  "module.cluster.helm_release.cert_manager" -> "data.aws_eks_cluster_auth.this";
+  "module.cluster.helm_release.cert_manager" -> "module.cluster.aws_eks_cluster.this";
+  "module.cluster.helm_release.cert_manager" -> "module.cluster.aws_eks_node_group.default";
+  "module.cluster.helm_release.ingress_nginx" -> "data.aws_eks_cluster_auth.this";
+  "module.cluster.helm_release.ingress_nginx" -> "module.cluster.aws_eks_cluster.this";
+  "module.cluster.helm_release.ingress_nginx" -> "module.cluster.kubernetes_namespace.apps";
+  "module.cluster.kubernetes_namespace.apps" -> "data.aws_eks_cluster_auth.this";
+  "module.cluster.kubernetes_namespace.apps" -> "module.cluster.aws_eks_cluster.this";
+  "module.cluster.kubernetes_namespace.apps" -> "module.cluster.aws_eks_node_group.default";
+  "module.cluster.kubernetes_secret.db" -> "module.cluster.kubernetes_namespace.apps";
+  "module.cluster.kubernetes_secret.db" -> "module.database.aws_secretsmanager_secret.db";
+  "module.database.aws_db_instance.this" -> "module.database.aws_db_subnet_group.this";
+  "module.database.aws_db_instance.this" -> "module.database.aws_security_group.db";
+  "module.database.aws_db_instance.this" -> "module.database.random_password.master";
+  "module.database.aws_db_subnet_group.this" -> "module.network.aws_subnet.private";
+  "module.database.aws_secretsmanager_secret_version.db" -> "module.database.aws_secretsmanager_secret.db";
+  "module.database.aws_secretsmanager_secret_version.db" -> "module.database.random_password.master";
+  "module.database.aws_security_group.db" -> "module.network.aws_vpc.this";
+  "module.network.aws_eip.nat" -> "module.network.aws_internet_gateway.this";
+  "module.network.aws_internet_gateway.this" -> "module.network.aws_vpc.this";
+  "module.network.aws_nat_gateway.this" -> "module.network.aws_eip.nat";
+  "module.network.aws_nat_gateway.this" -> "module.network.aws_subnet.public";
+  "module.network.aws_route.private_nat" -> "module.network.aws_nat_gateway.this";
+  "module.network.aws_route.private_nat" -> "module.network.aws_route_table.private";
+  "module.network.aws_route.public_internet" -> "module.network.aws_internet_gateway.this";
+  "module.network.aws_route.public_internet" -> "module.network.aws_route_table.public";
+  "module.network.aws_route_table.private" -> "module.network.aws_vpc.this";
+  "module.network.aws_route_table.public" -> "module.network.aws_vpc.this";
+  "module.network.aws_route_table_association.private" -> "module.network.aws_route_table.private";
+  "module.network.aws_route_table_association.private" -> "module.network.aws_subnet.private";
+  "module.network.aws_route_table_association.public" -> "module.network.aws_route_table.public";
+  "module.network.aws_route_table_association.public" -> "module.network.aws_subnet.public";
+  "module.network.aws_subnet.private" -> "data.aws_availability_zones.available";
+  "module.network.aws_subnet.private" -> "module.network.aws_vpc.this";
+  "module.network.aws_subnet.public" -> "data.aws_availability_zones.available";
+  "module.network.aws_subnet.public" -> "module.network.aws_vpc.this";
+  "module.network.module.endpoints.aws_security_group.endpoints" -> "module.network.aws_vpc.this";
+  "module.network.module.endpoints.aws_vpc_endpoint.ecr_api" -> "module.network.aws_subnet.private";
+  "module.network.module.endpoints.aws_vpc_endpoint.ecr_api" -> "module.network.module.endpoints.aws_security_group.endpoints";
+  "module.network.module.endpoints.aws_vpc_endpoint.s3" -> "module.network.aws_route_table.private";
+  "module.network.module.endpoints.aws_vpc_endpoint.s3" -> "module.network.aws_vpc.this";
+}

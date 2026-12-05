@@ -1,0 +1,58 @@
+name: Examples site
+
+# Builds the examples app and publishes it to GitHub Pages:
+# https://quantumwake.github.io/kgraph-extended/
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # @quantumwake/kgraph is a file:../kgraph devDependency until 0.6 is on npm.
+      - name: Build kgraph next to this repo
+        run: |
+          git clone --depth 1 https://github.com/quantumwake/kgraph.git ../kgraph
+          cd ../kgraph && npm ci && npm run build
+
+      - run: npm ci   # installs @quantumwake/kgraph, which the examples import
+
+      - name: Build examples
+        working-directory: examples
+        env:
+          PAGES_BASE: /kgraph-extended/
+        run: |
+          npm install
+          npx vite build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: examples/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

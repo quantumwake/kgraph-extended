@@ -1,0 +1,87 @@
+{
+  "name": "@quantumwake/kgraph-extended",
+  "version": "0.1.0",
+  "description": "Beyond workflows for @quantumwake/kgraph: Terraform and Graphviz DOT import, collapsible compound groups, force/radial/tree/circle/grid layouts, dependency focus, and animated edges, layouts and playback.",
+  "license": "MIT",
+  "author": "QuantumWake",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quantumwake/kgraph-extended.git"
+  },
+  "keywords": [
+    "react",
+    "graph",
+    "kgraph",
+    "terraform",
+    "graphviz",
+    "dot",
+    "force-directed",
+    "radial",
+    "tree-layout",
+    "compound-graph",
+    "animation",
+    "dependency-graph",
+    "visualization"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "prepublishOnly": "npm run check",
+    "pack:dry": "npm run check && npm pack --dry-run",
+    "coverage": "vitest run --coverage --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.include='src/**'"
+  },
+  "peerDependencies": {
+    "@quantumwake/kgraph": ">=0.6.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@quantumwake/kgraph": "file:../kgraph",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsdown": "^0.23.7",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="kgraph-extended">
+  <rect x="2" y="2" width="92" height="92" rx="22" fill="#14111f" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="12" y="14" width="44" height="40" rx="7" fill="#7c3aed22" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 3"/>
+  <g fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round">
+    <path d="M28 28 C 40 28, 40 40, 40 40"/>
+    <path d="M40 46 C 44 62, 56 70, 66 70"/>
+    <path d="M56 32 C 70 32, 76 44, 72 60"/>
+  </g>
+  <circle cx="48" cy="56" r="2.6" fill="#f0abfc"/>
+  <circle cx="74" cy="44" r="2.6" fill="#f0abfc"/>
+  <rect x="18" y="22" width="18" height="12" rx="4" fill="#7c3aed"/>
+  <rect x="32" y="38" width="18" height="12" rx="4" fill="#2e1065" stroke="#a78bfa" stroke-width="2"/>
+  <circle cx="70" cy="70" r="8" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/>
+</svg>
