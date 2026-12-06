@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0
+
+Tracing and layout for nested graphs, from the statefs operator console (a cluster drawn as groups of members).
+
+### Added
+
+- `focusGraph` / `useFocus` take `compound: true` for nested graphs (`parentId`):
+  - Focusing a group focuses it and every node inside it, so hovering a group traces what its members depend on and what depends on them.
+  - A member depends on what its groups depend on: an edge into a group counts as an edge into everything inside it.
+  - An edge with both ends in the focus is `'self'`.
+  - The groups that contain a lit node stay lit, as context.
+- `focusGraph` / `useFocus` take `colors` (a colour per role). Focused nodes and edges carry it as `data.focusColor`, and `AnimatedEdge` strokes with it, so a trace can match a light theme.
+- `gridLayout` takes `aspect` (width ÷ height). It picks the column count whose grid comes nearest to that shape, such as the viewport's. `columns` still wins when it is set.
+- `FOCUS_COLORS` is exported.
+
+### Changed
+
+- `AnimatedEdge` draws a `'self'` edge in the canvas theme's `accentStrong`. Before this release, no edge had the `'self'` role.
+
+
 ## 0.1.0
 
 First release. Requires `@quantumwake/kgraph` 0.6 or later.

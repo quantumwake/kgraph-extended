@@ -105,7 +105,7 @@ organize({ layout: treeLayout, direction: 'LR' });
 | `treeLayout` | Tidy tree (Buchheim/Walker) over a spanning forest, in any direction |
 | `circleLayout` | One ring, with neighbours kept next to each other |
 | `concentricLayout` | Rings by a metric (degree by default), with hubs in the middle |
-| `gridLayout` | Rows and columns, with each cell sized to fit |
+| `gridLayout` | Rows and columns, with each cell sized to fit; `aspect` shapes the grid like the screen |
 
 For a **live** simulation, wrap your nodes:
 
@@ -140,6 +140,12 @@ const focus = useFocus(nodes, edges, { mode: 'lineage' });   // or 'upstream' | 
 - Nodes get `data.focus` (`'self' | 'upstream' | 'downstream' | 'neighbor'`) for their own styling.
 - Focused edges animate.
 - `focusGraph()` is the pure version.
+- Nested graphs: pass `compound: true`. A focused group stands for everything inside it, a member also depends on what its group depends on, and the groups round a lit node stay lit.
+- Your theme's colours: pass `colors: { upstream, downstream, self, neighbor }`. Each focused node and edge gets `data.focusColor`, and `AnimatedEdge` uses it.
+
+```tsx
+const view = focusGraph(nodes, edges, hovered, { compound: true, colors: { upstream: '#2a78d6', downstream: '#e87ba4', self: '#b3470f' } });
+```
 
 ## Animated edges
 
