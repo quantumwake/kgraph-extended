@@ -30,14 +30,14 @@ export interface UseFocusOptions extends FocusOptions {
 }
 
 export function useFocus(nodes: KGraphNode[], edges: KGraphEdge[], options: UseFocusOptions = {}): UseFocus {
-    const { ignore, hover: onHover = true, mode, dim, animate, duration, keep } = options;
+    const { ignore, hover: onHover = true, mode, dim, animate, duration, keep, compound, colors } = options;
     const [hovered, setHovered] = useState<string | null>(null);
     const [pinned, setPinned] = useState<string | null>(null);
     const focus = pinned ?? hovered;
 
     const view = useMemo(
-        () => focusGraph(nodes, edges, focus, { mode, dim, animate, duration, keep }),
-        [nodes, edges, focus, mode, dim, animate, duration, keep],
+        () => focusGraph(nodes, edges, focus, { mode, dim, animate, duration, keep, compound, colors }),
+        [nodes, edges, focus, mode, dim, animate, duration, keep, compound, colors],
     );
 
     const pin = useCallback((id: string | null) => setPinned(id), []);

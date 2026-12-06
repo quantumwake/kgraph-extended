@@ -1,6 +1,6 @@
 {
   "name": "@quantumwake/kgraph-extended",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Beyond workflows for @quantumwake/kgraph: Terraform and Graphviz DOT import, collapsible compound groups, force/radial/tree/circle/grid layouts, dependency focus, and animated edges, layouts and playback.",
   "license": "MIT",
   "author": "QuantumWake",

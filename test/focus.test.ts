@@ -45,6 +45,50 @@ describe('focusGraph', () => {
     });
 });
 
+describe('focusGraph, compound', () => {
+    // root → g (group: p → r), p → out;  other group h holds q
+    const at = (id: string, parentId?: string): KGraphNode => ({ ...node(id), parentId });
+    const cNodes = [at('root'), at('g'), at('p', 'g'), at('r', 'g'), at('out'), at('h'), at('q', 'h')];
+    const cEdges = [edge('root', 'g'), edge('p', 'r'), edge('p', 'out')];
+
+    it('focuses a group with everything inside it', () => {
+        const v = focusGraph(cNodes, cEdges, 'g', { compound: true, dim: 0.1 });
+        expect(['g', 'p', 'r'].map((id) => roleOf(v, id))).toEqual(['self', 'self', 'self']);
+        expect(roleOf(v, 'root')).toBe('upstream');
+        expect(roleOf(v, 'out')).toBe('downstream');
+        expect(roleOf(v, 'q')).toBeUndefined();
+        expect(opacityOf(v, 'h')).toBe(0.1);
+        expect(v.edges.find((e) => e.id === 'p->r')!.data!.focus).toBe('self');
+    });
+
+    it('keeps the group around a focused member lit, and traces what the group depends on', () => {
+        const v = focusGraph(cNodes, cEdges, 'r', { compound: true, dim: 0.1 });
+        expect(roleOf(v, 'g')).toBeUndefined();
+        expect(opacityOf(v, 'g')).toBeUndefined();
+        expect(roleOf(v, 'p')).toBe('upstream');
+        expect(roleOf(v, 'root')).toBe('upstream');
+        expect(v.edges.find((e) => e.id === 'root->g')!.data!.focus).toBe('upstream');
+        expect(opacityOf(v, 'h')).toBe(0.1);
+        const down = focusGraph(cNodes, cEdges, 'r', { compound: true, mode: 'downstream' });
+        expect(roleOf(down, 'root')).toBeUndefined();
+    });
+
+    it('without compound, a group is a node like any other', () => {
+        const v = focusGraph(cNodes, cEdges, 'g', { dim: 0.1 });
+        expect(roleOf(v, 'p')).toBeUndefined();
+        expect(opacityOf(v, 'p')).toBe(0.1);
+    });
+
+    it('writes a colour per role when given', () => {
+        const v = focusGraph(nodes, edges, 'c', { colors: { upstream: '#123456', self: '#abcdef' } });
+        expect(v.nodes.find((n) => n.id === 'a')!.data.focusColor).toBe('#123456');
+        expect(v.nodes.find((n) => n.id === 'c')!.data.focusColor).toBe('#abcdef');
+        expect(v.nodes.find((n) => n.id === 'd')!.data.focusColor).toBeUndefined();
+        expect(v.edges.find((e) => e.id === 'a->b')!.data!.focusColor).toBe('#123456');
+        expect(v.nodes.find((n) => n.id === 'y')!.data.focusColor).toBeUndefined();
+    });
+});
+
 describe('playbackGraph', () => {
     const stages = [['a', 'x'], ['b'], ['c', 'y'], ['d']];
     const statusOf = (step: number) => (id: string) => {

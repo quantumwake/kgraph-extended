@@ -304,6 +304,20 @@ describe('gridLayout', () => {
         expect(out.positions.d).toEqual({ x: 110, y: 70 });
         expect(gridLayout(nodes, [], { columns: 4 }).height).toBe(60);
     });
+
+    it('picks the column count that fits an aspect ratio', () => {
+        // 60 wide, short nodes: a square count (8 columns) is far too wide for a 16:10 screen.
+        const chips = Array.from({ length: 60 }, (_, i) => ({ id: `g${i}`, width: 240, height: 80 }));
+        const wide = gridLayout(chips, [], { aspect: 1.6, cellGap: 20 });
+        expect(wide.width / wide.height).toBeGreaterThan(1.2);
+        expect(wide.width / wide.height).toBeLessThan(2.1);
+        const square = gridLayout(chips, [], { cellGap: 20 });
+        expect(square.width / square.height).toBeGreaterThan(2.5);
+        // columns wins over aspect
+        expect(gridLayout(chips, [], { aspect: 1.6, columns: 60 }).height).toBe(80);
+        // a tall target gives one column
+        expect(gridLayout(chips.slice(0, 3), [], { aspect: 0.01 }).width).toBe(240);
+    });
 });
 
 // ============================================================================
